@@ -551,3 +551,113 @@ Reproduce the analysis with:
 \`\`\`bash
 python scripts/analyze_score_component_ablation_uncertainty.py
 \`\`\`
+
+## 17. CERT r4.2 Temporal Insider-Threat Experiments
+
+This experiment evaluates an Isolation Forest baseline for ranking
+suspicious user-day activity using the CERT r4.2 synthetic enterprise
+dataset.
+
+### Dataset
+
+| Characteristic | Value |
+|---|---:|
+| Activity sources | Logon, device, file, email, HTTP |
+| Source events | 32,770,222 |
+| User-day records | 330,452 |
+| Unique users | 1,000 |
+| Date range | 2010-01-02 to 2011-05-17 |
+
+### Chronological evaluation
+
+| Split | Date range | Records |
+|---|---|---:|
+| Training | 2010-01-02 to 2010-12-17 | 239,854 |
+| Validation | 2010-12-18 to 2011-03-02 | 45,138 |
+| Testing | 2011-03-03 to 2011-05-17 | 45,460 |
+
+### Methodology
+
+- Isolation Forest with 200 estimators.
+- Random seed: 42.
+- 17 numerical behavioral features transformed using log1p.
+- Training on records labelled normal in the training period.
+- Validation-based threshold and alert-budget selection.
+- Exclusion of user IDs, dates, labels, and scenario metadata from features.
+
+### Test-set results
+
+**Scenario-interval labels**
+
+| Metric | Result |
+|---|---:|
+| ROC-AUC | 0.8363 |
+| Average precision | 0.00821 |
+| Test prevalence | 0.2618% |
+| Recall | 85.71% |
+| Precision | 1.055% |
+| True positives | 102 |
+| False positives | 9,564 |
+
+**Target-insider event-day labels**
+
+| Metric | Result |
+|---|---:|
+| ROC-AUC | 0.8446 |
+| Average precision | 0.00576 |
+| Test prevalence | 0.1408% |
+| Recall | 89.06% |
+| Precision | 0.556% |
+| True positives | 57 |
+| False positives | 10,194 |
+
+Both label definitions show a high-recall, high-false-alert trade-off.
+ROC-AUC alone is insufficient to establish operational usefulness.
+
+### Single-feature ranking baselines
+
+| Method | ROC-AUC | Average precision |
+|---|---:|---:|
+| Isolation Forest (17 features) | 0.8363 | 0.00821 |
+| Off-hours count | 0.6227 | 0.00345 |
+| Event count | 0.5895 | 0.00313 |
+| Email count | 0.5026 | 0.00270 |
+| HTTP count | 0.5147 | 0.00269 |
+
+### Reproducing the experiments
+
+The local CERT r4.2 source logs are required.
+
+Run from the project root:
+
+    python scripts/prepare_cert_r42.py
+    python scripts/evaluate_cert_r42.py
+    python scripts/evaluate_cert_r42_alert_budgets.py
+    python scripts/compare_cert_r42_ranking_baselines.py
+    python scripts/evaluate_cert_r42_target_eventday.py
+    python scripts/evaluate_cert_r42_target_eventday_alert_budgets.py
+
+### Experiment outputs
+
+Results are documented in docs/cert_r42_experiment.md.
+
+CSV files:
+
+- cert_r42_isolation_forest.csv
+- cert_r42_alert_budget_sensitivity.csv
+- cert_r42_ranking_baselines.csv
+- cert_r42_target_eventday_isolation_forest.csv
+- cert_r42_target_eventday_alert_budget_sensitivity.csv
+- cert_r42_label_definition_comparison.csv
+
+### Limitations
+
+- Labels do not capture every possible malicious user-day.
+- The baseline produces a substantial false-alert volume.
+- Synthetic-data results do not establish real-world effectiveness.
+- Additional models, alert-budget evaluation, temporal drift analysis,
+  and external validation are required.
+- Verify the dataset licence before distributing derived artefacts.
+
+This remains an exploratory research prototype, not a production-ready
+insider-threat detection system.

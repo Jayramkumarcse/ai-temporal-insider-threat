@@ -56,3 +56,6 @@ reports/experiment_results/*
 # Local CERT dataset and raw logs (do not commit)
 /data/cert/
 /ai-temporal-insider-threat/
+
+# Keep row-level CERT user-day anomaly scores local (contains pseudonymous user IDs)
+reports/experiment_results/cert_r42_model_scores.csv

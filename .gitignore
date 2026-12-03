@@ -59,3 +59,4 @@ reports/experiment_results/*
 
 # Keep row-level CERT user-day anomaly scores local (contains pseudonymous user IDs)
 reports/experiment_results/cert_r42_model_scores.csv
+reports/experiment_results/cert_r42_user_temporal_behaviour_scores.csv
